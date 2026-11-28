@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover">
 <title>حسابي | دار الفرقان</title>
 
 <link rel="icon" type="image/png" sizes="96x96" href="icon-96.png">
@@ -205,7 +205,7 @@ h2 i{font-size:.85em}
     <div class="card">
       <h2 style="margin-top:0"><i class="fa-solid fa-file-pen"></i>تقديم طلب التحاق ببرنامج</h2>
       <form id="regForm" novalidate>
-        <label for="fullName">الاسم الكامل</label><input id="fullName" required autocomplete="name">
+        <label for="fullName">الاسم الكامل</label><input id="fullName" required autocomplete="name" maxlength="100">
         <label for="phone">رقم الواتساب</label><input id="phone" type="tel" dir="ltr" required autocomplete="tel" placeholder="01012345678 أو +966512345678">
         <small class="phone-help" style="display:block;color:var(--text-muted);font-size:.78rem;margin-top:4px"></small>
         <label for="program">البرنامج المطلوب</label>
@@ -243,7 +243,7 @@ h2 i{font-size:.85em}
       <p style="margin:0 0 12px;font-size:.92rem;color:var(--text-muted)">سجّل مقطعاً صوتياً قصيراً لتلاوتك (حتى 45 ثانية) أو اكتب سؤالك في الحفظ والتجويد ليقوم الشيخ المختص بسماعها وتوجيهك.</p>
       <form id="consultForm" novalidate>
         <label for="consultTopic">السورة / موضوع الاستشارة</label>
-        <input id="consultTopic" placeholder="مثال: تصحيح تلاوة سورة المزمل / خطة مراجعة 5 أجزاء" required>
+        <input id="consultTopic" placeholder="مثال: تصحيح تلاوة سورة المزمل / خطة مراجعة 5 أجزاء" required maxlength="300">
 
         <label>تسجيل صوتي للتلاوة (اختياري)</label>
         <div class="recorder-box">

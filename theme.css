@@ -363,7 +363,10 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible),summary:focus:not(:
    ========================================================== */
 
 /* حماية النماذج: حقل مخفي للروبوتات */
-.hp-field{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}
+/* حقل الفخ المخفي: داخل حدود الصفحة (لا يوسّع عرضها) وغير مرئي ولا يُلمس */
+.hp-field{position:absolute!important;top:0!important;inset-inline-start:0!important;width:1px!important;height:1px!important;
+  margin:0!important;padding:0!important;border:0!important;opacity:0!important;overflow:hidden!important;
+  clip-path:inset(50%)!important;pointer-events:none!important}
 
 /* شريط الإعلان العلوي */
 .annc{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:8px 40px 8px 14px;position:relative;
@@ -472,3 +475,16 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible),summary:focus:not(:
   .bnav a:active{background:rgba(250,200,27,.16);border-radius:12px}
 }
 button:not(:disabled):active,.cta:active,.theme-btn:active,.nav-btn:active,.top:active,.wa-float:active{opacity:.86}
+
+/* ---------- شريط انقطاع الاتصال بالإنترنت ---------- */
+.offbar{position:fixed;top:0;inset-inline:0;z-index:210;text-align:center;font-weight:700;font-size:.88rem;
+  padding:8px 14px;padding-top:calc(8px + env(safe-area-inset-top,0px));
+  transform:translateY(-110%);transition:transform .3s ease;pointer-events:none}
+.offbar.show{transform:none}
+.offbar.off{background:#3A181E;color:#F6E7DD;border-bottom:3px solid #FAC81B}
+.offbar.on{background:#FAC81B;color:#2B1015;border-bottom:3px solid #3A181E}
+@media (prefers-reduced-motion:reduce){.offbar{transition:none}}
+@media print{.offbar{display:none!important}}
+
+/* منع تصغير الصفحة تلقائيًا (shrink-to-fit) لو خرج عنصر عن العرض، وقصّ أي تمرير أفقي */
+html{overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}

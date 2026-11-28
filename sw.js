@@ -1,5 +1,5 @@
-const STATIC_CACHE = "forqan-static-v36";
-const RUNTIME_CACHE = "forqan-runtime-v36";
+const STATIC_CACHE = "forqan-static-v37";
+const RUNTIME_CACHE = "forqan-runtime-v37";
 const MAX_RUNTIME_ITEMS = 60;
 
 // ملفات الموقع الأساسية (تُحفظ عند التثبيت)
@@ -24,6 +24,7 @@ const ASSETS = [
   "./progress-extras.js",
   "./audio-tools.js",
   "./guardian.html",
+  "./offline.html",
   "./icon-192.png",
   "./icon-512.png",
   "./icon-maskable-512.png"
@@ -92,7 +93,10 @@ self.addEventListener("fetch", (e) => {
         return cached;
       }
       try { return await refresh; }
-      catch (err) { return (await cache.match("./index.html")) || Response.error(); }
+      catch (err) {
+        // الصفحة غير محفوظة ولا يوجد اتصال: نعرض صفحة "لا يوجد اتصال" بدل الصفحة الفاضية
+        return (await cache.match("./offline.html")) || (await cache.match("./index.html")) || Response.error();
+      }
     })());
     return;
   }

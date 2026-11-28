@@ -161,4 +161,34 @@
       return "";
     }
   };
+
+  /* ===== تنبيه انقطاع/عودة الاتصال بالإنترنت ===== */
+  (function () {
+    var bar = null, timer = null;
+    function ensure() {
+      if (bar) return bar;
+      bar = document.createElement("div");
+      bar.setAttribute("role", "status");
+      bar.setAttribute("aria-live", "polite");
+      document.body.appendChild(bar);
+      return bar;
+    }
+    function show(msg, cls) {
+      if (document.body.hasAttribute("data-no-offbar")) return;
+      clearTimeout(timer);
+      var b = ensure();
+      b.className = "offbar " + cls;
+      b.textContent = msg;
+      void b.offsetWidth;
+      b.classList.add("show");
+    }
+    function offline() { show("أنت غير متصل بالإنترنت — بعض الميزات لن تعمل حتى يعود الاتصال", "off"); }
+    function online() {
+      show("عاد الاتصال بالإنترنت", "on");
+      timer = setTimeout(function () { if (bar) bar.classList.remove("show"); }, 2600);
+    }
+    window.addEventListener("offline", offline);
+    window.addEventListener("online", online);
+    document.addEventListener("DOMContentLoaded", function () { if (!navigator.onLine) offline(); });
+  })();
 })();

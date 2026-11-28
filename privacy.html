@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover">
 <title>سياسة الخصوصية | دار الفرقان</title>
 <meta name="description" content="سياسة الخصوصية في دار الفرقان: ما البيانات التي نجمعها، ولماذا، ومن يطّلع عليها، وكيف تطلب حذفها.">
 <meta name="theme-color" content="#3A181E">
@@ -43,7 +43,8 @@ small{color:var(--text-muted)}
 <link rel="stylesheet" href="theme.css">
 </head>
 <body>
-<script src="theme.js"></script>
+<script>(function(){try{var o=localStorage.getItem("dar-theme-override");var d=o?o==="dark":matchMedia("(prefers-color-scheme: dark)").matches;document.body.classList.toggle("dark-mode",d);var f=parseInt(localStorage.getItem("dar-font-scale"),10);if(f>=85&&f<=150)document.documentElement.style.fontSize=f+"%"}catch(e){}})()</script>
+<script src="theme.js" defer></script>
 <script src="site-config.js" defer></script>
 <header>
   <div class="brand"><img src="icon-96.png" alt="شعار دار الفرقان" width="48" height="48"><h1>سياسة الخصوصية</h1></div>
