@@ -488,3 +488,77 @@ button:not(:disabled):active,.cta:active,.theme-btn:active,.nav-btn:active,.top:
 
 /* منع تصغير الصفحة تلقائيًا (shrink-to-fit) لو خرج عنصر عن العرض، وقصّ أي تمرير أفقي */
 html{overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+
+/* ==========================================================
+   طبقة الصقل: زجاج أنظف، نقش أهدأ، هيدر أنحف، وتفاصيل صغيرة
+   ========================================================== */
+
+/* 1) أسطح زجاجية شبه معتمة: تحجب النقش وراء النص وتبقى لمعة الحافة والظل الناعم */
+:root{
+  --glass-bg:linear-gradient(165deg,rgba(255,255,255,.95) 0%,rgba(255,251,247,.90) 100%);
+  --glass-strong:linear-gradient(165deg,rgba(255,255,255,.98) 0%,rgba(255,252,249,.95) 100%);
+  --glass-edge:rgba(255,255,255,.95);
+  --glass-shadow:0 1px 2px rgba(58,24,30,.05),0 12px 30px -12px rgba(58,24,30,.20);
+  --glass-shadow-hover:0 2px 4px rgba(58,24,30,.06),0 18px 38px -12px rgba(58,24,30,.28);
+  --line:rgba(88,52,40,.15);
+  --pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cdefs%3E%3Cg id='s' fill='none' stroke='rgba(120,84,60,0.085)' stroke-width='1'%3E%3Crect x='-18' y='-18' width='36' height='36'/%3E%3Crect x='-18' y='-18' width='36' height='36' transform='rotate(45)'/%3E%3Ccircle r='7'/%3E%3C/g%3E%3C/defs%3E%3Cuse href='%23s' x='40' y='40'/%3E%3Cuse href='%23s' x='0' y='0'/%3E%3Cuse href='%23s' x='80' y='0'/%3E%3Cuse href='%23s' x='0' y='80'/%3E%3Cuse href='%23s' x='80' y='80'/%3E%3C/svg%3E");
+  --pattern-gold:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cdefs%3E%3Cg id='s' fill='none' stroke='rgba(250,200,27,0.085)' stroke-width='1'%3E%3Crect x='-18' y='-18' width='36' height='36'/%3E%3Crect x='-18' y='-18' width='36' height='36' transform='rotate(45)'/%3E%3Ccircle r='7'/%3E%3C/g%3E%3C/defs%3E%3Cuse href='%23s' x='40' y='40'/%3E%3Cuse href='%23s' x='0' y='0'/%3E%3Cuse href='%23s' x='80' y='0'/%3E%3Cuse href='%23s' x='0' y='80'/%3E%3Cuse href='%23s' x='80' y='80'/%3E%3C/svg%3E");
+}
+body.dark-mode{
+  --glass-bg:linear-gradient(165deg,rgba(80,35,44,.93) 0%,rgba(54,22,29,.92) 100%);
+  --glass-strong:linear-gradient(165deg,rgba(88,39,48,.97) 0%,rgba(58,24,30,.96) 100%);
+  --glass-edge:rgba(250,200,27,.22);
+  --glass-shadow:0 1px 2px rgba(0,0,0,.35),0 14px 32px -12px rgba(0,0,0,.6);
+  --glass-shadow-hover:0 2px 4px rgba(0,0,0,.4),0 20px 40px -12px rgba(0,0,0,.7);
+  --line:rgba(250,200,27,.15);
+  --pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cdefs%3E%3Cg id='s' fill='none' stroke='rgba(250,200,27,0.042)' stroke-width='1'%3E%3Crect x='-18' y='-18' width='36' height='36'/%3E%3Crect x='-18' y='-18' width='36' height='36' transform='rotate(45)'/%3E%3Ccircle r='7'/%3E%3C/g%3E%3C/defs%3E%3Cuse href='%23s' x='40' y='40'/%3E%3Cuse href='%23s' x='0' y='0'/%3E%3Cuse href='%23s' x='80' y='0'/%3E%3Cuse href='%23s' x='0' y='80'/%3E%3Cuse href='%23s' x='80' y='80'/%3E%3C/svg%3E");
+}
+.card{-webkit-backdrop-filter:blur(8px) saturate(125%);backdrop-filter:blur(8px) saturate(125%)}
+
+/* 2) الهيدر والشريط العلوي لم يعودا ثابتين: تدرّج نبيذي معتم بدل الزجاج */
+header,nav{
+  background:linear-gradient(180deg,#4D2229 0%,#3A181E 100%);
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  box-shadow:0 10px 24px -12px rgba(20,6,10,.55),inset 0 -1px 0 rgba(250,200,27,.28);
+}
+body.dark-mode header,body.dark-mode nav{background:linear-gradient(180deg,#2F131A 0%,#210C11 100%)}
+
+/* 3) هيدر أنحف على الموبايل: الروابط المكررة موجودة في الشريط السفلي */
+@media (max-width:720px){
+  body.has-bnav header:not(.hero) a[href="index.html"]:not(.brand-box),
+  body.has-bnav header:not(.hero) a[href="library.html"],
+  body.has-bnav header:not(.hero) a[href="gallery.html"],
+  body.has-bnav header:not(.hero) a[href="account.html"],
+  body.has-bnav nav:not(.bnav) a[href="library.html"],
+  body.has-bnav nav:not(.bnav) a[href="gallery.html"],
+  body.has-bnav nav:not(.bnav) a[href="account.html"]{display:none}
+  .font-ctl{gap:5px}
+  .font-ctl button,header .theme-btn,header .nav-btn,.theme-btn{padding-top:5px;padding-bottom:5px;font-size:.82rem}
+  .font-ctl button{padding-inline:10px;min-width:34px}
+}
+
+/* 4) تفاصيل صغيرة */
+::selection{background:#FAC81B;color:#2B1015}
+html{scrollbar-color:#A89054 transparent;scrollbar-width:thin}
+body.dark-mode{scrollbar-color:#6E5436 transparent}
+input::placeholder,textarea::placeholder{color:var(--text-muted);opacity:.7}
+h1,h2,h3{text-wrap:balance}
+p,li{text-wrap:pretty}
+img{max-width:100%;height:auto}
+.card .ic,.contact .ic{box-shadow:0 0 0 1px rgba(250,200,27,.25) inset}
+button:disabled,input:disabled,select:disabled{cursor:not-allowed}
+
+/* 5) أحجام لمس مريحة (44 بكسل تقريبًا للأزرار الأساسية) */
+.annc-x{min-width:40px;min-height:40px;display:grid;place-items:center}
+.font-ctl button,header .theme-btn,header .nav-btn{min-height:38px}
+@media (max-width:720px){
+  .bnav a{padding:9px 2px;min-height:50px;justify-content:center}
+  body.has-bnav{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+  body.has-bnav .wa-float,body.has-bnav button.top{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  body.has-bnav .toast{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+}
+/* ضغطة خفيفة على البطاقات القابلة للنقر على الموبايل */
+@media (hover:none){.card.clickable:active,.contact a:active,.photo-card:active,.book-card:active{transform:scale(.985)}}
+
+.font-ctl button{min-width:40px}
+@media (max-width:720px){.font-ctl button{min-width:40px}}
