@@ -19,9 +19,9 @@
   function label() {
     var btn = document.getElementById("themeToggle");
     if (!btn) return;
-    btn.innerHTML = current() === "dark"
-      ? '<i class="fa-solid fa-sun"></i>نهاري'
-      : '<i class="fa-solid fa-moon"></i>ليلي';
+    var MOON = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5a8.6 8.6 0 1 0 10.7 10.7z"/></svg>';
+    var SUN = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.6v2.4M12 19v2.4M2.6 12H5M19 12h2.4M5.4 5.4l1.7 1.7M16.9 16.9l1.7 1.7M5.4 18.6l1.7-1.7M16.9 7.1l1.7-1.7" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>';
+    btn.innerHTML = current() === "dark" ? SUN + "<span>نهاري</span>" : MOON + "<span>ليلي</span>";
   }
   function apply() {
     var t = current();
@@ -74,23 +74,31 @@
   function fBuild() {
     var tg = document.getElementById("themeToggle");
     if (!tg || document.getElementById("fontDec")) return fApply();
+    // الوضع + الخط + الأرقام في كبسولة واحدة متناسقة
+    var grp = document.createElement("div");
+    grp.className = "ctl-group";
+    grp.setAttribute("role", "group");
+    grp.setAttribute("aria-label", "خيارات العرض");
+    tg.parentNode.insertBefore(grp, tg);
+    tg.classList.add("ctl-btn");
+    grp.appendChild(tg);
     var wrap = document.createElement("span");
     wrap.className = "font-ctl";
-    function mk(id, txt, label) {
+    grp.appendChild(wrap);
+    function mk(id, html, label) {
       var b = document.createElement("button");
-      b.id = id; b.type = "button"; b.className = tg.className;
-      b.setAttribute("aria-label", label); b.textContent = txt;
+      b.id = id; b.type = "button"; b.className = "ctl-btn";
+      b.setAttribute("aria-label", label); b.innerHTML = html;
       return b;
     }
-    wrap.appendChild(mk("fontDec", "أ−", "تصغير الخط"));
-    wrap.appendChild(mk("fontInc", "أ+", "تكبير الخط"));
+    wrap.appendChild(mk("fontDec", '<span class="fa-g s">أ</span>', "تصغير الخط"));
+    wrap.appendChild(mk("fontInc", '<span class="fa-g l">أ</span>', "تكبير الخط"));
     if (window.darDigits) {
       var db = mk("digitsBtn", "", "تبديل شكل الأرقام بين ١٢٣ و 123");
       wrap.appendChild(db);
       db.addEventListener("click", function () { window.darDigits.toggle(); });
+      window.darDigits.label();
     }
-    tg.insertAdjacentElement("afterend", wrap);
-    if (window.darDigits) window.darDigits.label();
     document.getElementById("fontDec").addEventListener("click", function () { fSet(fIdx() - 1); });
     document.getElementById("fontInc").addEventListener("click", function () { fSet(fIdx() + 1); });
     fApply();
