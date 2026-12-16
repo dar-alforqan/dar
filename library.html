@@ -470,9 +470,29 @@ function renderBooks() {
     dlLink.innerHTML = '<i class="fa-solid fa-file-arrow-down"></i>تحميل PDF';
 
     actions.append(prevBtn, dlLink);
-    card.append(top, actions);
+    card.classList.add("has-cover");
+    card.append(makeCover(b), top, actions);
     grid.append(card);
   });
+}
+
+/* غلاف مولّد للكتاب: لون حسب التصنيف، ونجمة الشعار، وعنوان بخط Amiri */
+const COVER_PAL = { "متون التجويد": 0, "متون القراءات": 1, "علوم القرآن": 2, "آداب وحلقات": 3 };
+function makeCover(b) {
+  let p = COVER_PAL[b.category];
+  if (p === undefined) {
+    let h = 0; const s = String(b.category || b.title || "");
+    for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 4;
+    p = h;
+  }
+  const c = document.createElement("div");
+  c.className = "bk-cover p" + p;
+  c.setAttribute("aria-hidden", "true");
+  const star = document.createElement("i"); star.className = "bk-star";
+  const t = document.createElement("span"); t.className = "bk-title"; t.textContent = b.title || "كتاب";
+  const k = document.createElement("small"); k.className = "bk-cat"; k.textContent = b.category || "";
+  c.append(star, t, k);
+  return c;
 }
 
 /* ---------- نافذة المعاينة ---------- */

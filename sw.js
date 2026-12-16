@@ -1,5 +1,5 @@
-const STATIC_CACHE = "forqan-static-v40";
-const RUNTIME_CACHE = "forqan-runtime-v40";
+const STATIC_CACHE = "forqan-static-v41";
+const RUNTIME_CACHE = "forqan-runtime-v41";
 const MAX_RUNTIME_ITEMS = 60;
 
 // ملفات الموقع الأساسية (تُحفظ عند التثبيت)
@@ -25,6 +25,7 @@ const ASSETS = [
   "./audio-tools.js",
   "./guardian.html",
   "./offline.html",
+  "./reg-wizard.js",
   "./icon-192.png",
   "./icon-512.png",
   "./icon-maskable-512.png"

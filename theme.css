@@ -562,3 +562,101 @@ button:disabled,input:disabled,select:disabled{cursor:not-allowed}
 
 .font-ctl button{min-width:40px}
 @media (max-width:720px){.font-ctl button{min-width:40px}}
+
+/* ==========================================================
+   لمسات الإضافات الثمانية (كلها من هوية الدار)
+   ========================================================== */
+
+/* 1) انتقال ناعم بين الصفحات (كروم وسفاري الحديث؛ غيرهما يتجاهله) */
+@view-transition{navigation:auto}
+@keyframes dar-vt-out{to{opacity:0}}
+@keyframes dar-vt-in{from{opacity:0;transform:translateY(6px)}}
+::view-transition-old(root){animation:.16s ease both dar-vt-out}
+::view-transition-new(root){animation:.28s ease both dar-vt-in}
+.bnav{view-transition-name:bnav}
+@media (prefers-reduced-motion:reduce){
+  @view-transition{navigation:none}
+}
+
+/* 2) أغلفة مولّدة لبطاقات المكتبة */
+.book-card.has-cover{display:grid;grid-template-columns:auto 1fr;column-gap:14px;row-gap:12px;align-items:start}
+.book-card.has-cover > .bk-cover{grid-row:1;grid-column:1}
+.book-card.has-cover > div:not(.bk-cover):not(.actions){grid-column:2;min-width:0}
+.book-card.has-cover > .actions{grid-column:1 / -1}
+.bk-cover{position:relative;width:78px;height:106px;border-radius:5px 9px 9px 5px;padding:18px 8px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  background:linear-gradient(150deg,var(--c1),var(--c2));color:var(--ct);text-align:center;overflow:hidden;
+  box-shadow:0 8px 16px -6px rgba(20,6,10,.5),inset -5px 0 0 rgba(0,0,0,.22),inset 0 0 0 1px rgba(255,255,255,.10)}
+.bk-cover::before{content:"";position:absolute;inset:5px;border:1px solid var(--ct);opacity:.55;border-radius:3px;pointer-events:none}
+.bk-cover::after{content:"";position:absolute;inset:0;background:var(--pattern-gold) center/40px 40px;opacity:.55;pointer-events:none;mix-blend-mode:soft-light}
+.bk-cover .bk-star{position:absolute;top:7px;left:50%;width:13px;height:13px;margin-left:-6px;background:var(--star-gold) center/contain no-repeat;opacity:.95}
+.bk-cover .bk-title{position:relative;z-index:1;font-family:"Amiri","Traditional Arabic",Georgia,serif;font-weight:700;font-size:.78rem;line-height:1.35;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.bk-cover .bk-cat{position:relative;z-index:1;font-size:.55rem;opacity:.85;line-height:1.2;display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bk-cover.p0{--c1:#3A181E;--c2:#5A2A31;--ct:#FAC81B}
+.bk-cover.p1{--c1:#1F0A0F;--c2:#3F1A22;--ct:#E4C060}
+.bk-cover.p2{--c1:#B8975A;--c2:#8E6F38;--ct:#2B1015}
+.bk-cover.p3{--c1:#F6E7DD;--c2:#E3C8B4;--ct:#3A181E}
+
+/* 3) معرض بشبكة متفاوتة الارتفاعات + أدوات التكبير */
+.gallery-grid{display:block;columns:2 150px;column-gap:12px}
+.gallery-grid > .photo-card{break-inside:avoid;margin:0 0 12px}
+.gallery-grid > .msg{column-span:all}
+.img-wrap{height:auto;min-height:130px}
+.img-wrap img{height:auto;display:block;object-fit:cover}
+@media (min-width:700px){.gallery-grid{columns:3 220px;column-gap:16px}.gallery-grid > .photo-card{margin-bottom:16px}}
+@media (min-width:1100px){.gallery-grid{columns:4 240px}}
+.lightbox-img-wrap{touch-action:none;overflow:visible}
+.lightbox-img-wrap img{transition:transform .18s ease;will-change:transform;transform-origin:center center}
+.lightbox-img-wrap.dragging img{transition:none}
+.lightbox-img-wrap.zoomed{cursor:grab}
+.lb-zoom{position:absolute;bottom:calc(24px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:106}
+.lb-zoom button{width:42px;height:42px;border-radius:50%;border:2px solid var(--gold);background:rgba(58,24,30,.85);color:var(--gold);font:inherit;font-size:1.25rem;font-weight:800;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
+.lb-zoom button:hover{background:var(--gold);color:#3A181E}
+
+/* 4) تسجيل بخطوات */
+.wz-bar{display:flex;align-items:flex-start;justify-content:space-between;position:relative;margin:4px 0 18px}
+.wz-bar::before{content:"";position:absolute;top:15px;inset-inline:16%;height:3px;background:rgba(250,200,27,.25);border-radius:2px}
+.wz-bar .wz-fill{position:absolute;top:15px;inset-inline-start:16%;height:3px;background:linear-gradient(90deg,#FAC81B,#E4C060);border-radius:2px;width:0;transition:width .3s ease}
+.wz-dot{position:relative;z-index:1;flex:1;text-align:center;font-size:.78rem;font-weight:700;color:var(--text-muted)}
+.wz-dot b{display:grid;place-items:center;width:32px;height:32px;margin:0 auto 4px;background:var(--card-bg);color:var(--text-muted);clip-path:polygon(50.0% 0.0%,60.9% 9.4%,75.0% 6.7%,79.7% 20.3%,93.3% 25.0%,90.6% 39.1%,100.0% 50.0%,90.6% 60.9%,93.3% 75.0%,79.7% 79.7%,75.0% 93.3%,60.9% 90.6%,50.0% 100.0%,39.1% 90.6%,25.0% 93.3%,20.3% 79.7%,6.7% 75.0%,9.4% 60.9%,0.0% 50.0%,9.4% 39.1%,6.7% 25.0%,20.3% 20.3%,25.0% 6.7%,39.1% 9.4%);box-shadow:none;font-size:.85rem}
+.wz-dot.done b,.wz-dot.on b{background:var(--gold);color:#2B1015}
+.wz-dot.on{color:var(--wine)}
+.wz-step[hidden]{display:none}
+.wz-nav{display:flex;gap:10px;margin-top:14px}
+.wz-nav button{flex:1}
+.wz-sum{margin:6px 0 4px;padding:12px 14px;border:1px dashed var(--gold-earth);border-radius:10px;font-size:.92rem}
+.wz-sum div{display:flex;justify-content:space-between;gap:12px;padding:3px 0;border-bottom:1px solid var(--line)}
+.wz-sum div:last-child{border-bottom:0}
+.wz-sum span{color:var(--text-muted)}
+.wz-sum b{text-align:end;overflow-wrap:anywhere}
+
+/* 5) هالة هندسية تدور ببطء خلف شعار الواجهة */
+.logo-wrap{position:relative;display:inline-block;margin-bottom:12px}
+.logo-wrap .hero-logo{position:relative;z-index:1;display:block;margin-bottom:0}
+.hero-halo{position:absolute;left:50%;top:50%;width:196px;height:196px;margin:-98px 0 0 -98px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Cg fill='none' stroke='%23E4C060' stroke-width='.8'%3E%3Crect x='-34' y='-34' width='68' height='68' transform='rotate(0)'/%3E%3Crect x='-34' y='-34' width='68' height='68' transform='rotate(45)'/%3E%3Ccircle r='47' stroke-dasharray='1 3.2' stroke-width='.9'/%3E%3Ccircle r='26' stroke-width='.6' opacity='.7'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;opacity:.55;pointer-events:none;animation:dar-spin 120s linear infinite}
+@keyframes dar-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.hero-halo{animation:none}}
+
+/* 6) شريط تقدّم القراءة */
+.rbar{position:fixed;top:0;inset-inline:0;height:3px;z-index:260;pointer-events:none;background:transparent}
+.rbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#FAC81B,#E4C060);transform:scaleX(0);transform-origin:right center;box-shadow:0 0 8px rgba(250,200,27,.6)}
+@media print{.rbar{display:none!important}}
+
+/* 7) إشعارات (Toast) بتصميم الهوية */
+@keyframes dar-toast-in{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+.toast{align-items:center;gap:11px;background:linear-gradient(180deg,#4D2229 0%,#3A181E 100%);color:#F6E7DD;
+  border:1px solid rgba(250,200,27,.5);border-radius:14px;padding:9px 18px 9px 14px;
+  box-shadow:0 12px 30px -8px rgba(0,0,0,.55),inset 0 1px 0 rgba(250,200,27,.18);font-weight:700;line-height:1.5}
+.toast.show{display:flex;animation:dar-toast-in .25s ease both}
+.toast::before{content:"✓";flex:none;width:30px;height:30px;display:grid;place-items:center;background:var(--gold);color:#2B1015;font-weight:900;font-size:.95rem;clip-path:polygon(50.0% 0.0%,60.9% 9.4%,75.0% 6.7%,79.7% 20.3%,93.3% 25.0%,90.6% 39.1%,100.0% 50.0%,90.6% 60.9%,93.3% 75.0%,79.7% 79.7%,75.0% 93.3%,60.9% 90.6%,50.0% 100.0%,39.1% 90.6%,25.0% 93.3%,20.3% 79.7%,6.7% 75.0%,9.4% 60.9%,0.0% 50.0%,9.4% 39.1%,6.7% 25.0%,20.3% 20.3%,25.0% 6.7%,39.1% 9.4%)}
+.toast.err{background:linear-gradient(180deg,#5C1E24 0%,#3F1418 100%);border-color:#FF9B9E;color:#fff}
+.toast.err::before{content:"!";background:#FF9B9E;color:#3F1418}
+@media (prefers-reduced-motion:reduce){.toast.show{animation:none}}
+
+/* 8) زر شكل الأرقام */
+.font-ctl #digitsBtn{min-width:44px;font-family:"Cairo",Tahoma,sans-serif;letter-spacing:.02em}
+
+/* عارض الصور: خلفية داكنة لتركيز النظر على الصورة */
+.lightbox{background:rgba(10,3,5,.94)}
+
+/* نص للقارئات الشاشية فقط، بدون أي إزاحة خارج الصفحة (الإزاحة الكبيرة تُوسّع الصفحات العربية RTL) */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}

@@ -288,6 +288,7 @@ h2 i{font-size:.85em}
 </div>
 
 <script src="progress-extras.js" defer></script>
+<script src="reg-wizard.js" defer></script>
 <script type="module">
 import { firebaseConfig, initAppCheck } from "./firebase-config.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -444,6 +445,8 @@ function normalizePhone(raw) {
   return /^01[0125]\d{8}$/.test(s) ? s : "";
 }
 const PHONE_HINT = "اكتب رقم واتساب صحيحًا: مصري مثل 01012345678، أو من خارج مصر بالصيغة الدولية مثل +966512345678 (علامة + ثم رمز الدولة ثم الرقم).";
+window.darNormalizePhone = normalizePhone;
+window.darPhoneHint = PHONE_HINT;
 const PHONE_HELP = "خارج مصر؟ ابدأ الرقم بـ + ورمز بلدك: السعودية +966 · الإمارات +971 · الكويت +965 · قطر +974 · البحرين +973 · عُمان +968 · أمريكا وكندا +1 · ألمانيا +49 · بريطانيا +44";
 
 function busy(btn, on, text) {

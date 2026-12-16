@@ -84,7 +84,13 @@
     }
     wrap.appendChild(mk("fontDec", "أ−", "تصغير الخط"));
     wrap.appendChild(mk("fontInc", "أ+", "تكبير الخط"));
+    if (window.darDigits) {
+      var db = mk("digitsBtn", "", "تبديل شكل الأرقام بين ١٢٣ و 123");
+      wrap.appendChild(db);
+      db.addEventListener("click", function () { window.darDigits.toggle(); });
+    }
     tg.insertAdjacentElement("afterend", wrap);
+    if (window.darDigits) window.darDigits.label();
     document.getElementById("fontDec").addEventListener("click", function () { fSet(fIdx() - 1); });
     document.getElementById("fontInc").addEventListener("click", function () { fSet(fIdx() + 1); });
     fApply();
@@ -190,5 +196,78 @@
     window.addEventListener("offline", offline);
     window.addEventListener("online", online);
     document.addEventListener("DOMContentLoaded", function () { if (!navigator.onLine) offline(); });
+  })();
+
+  /* ===== شكل الأرقام: إنجليزية 123 (الافتراضي) أو عربية ١٢٣ في كل الموقع ===== */
+  (function () {
+    if (/admin\.html$/i.test(location.pathname)) { window.darDigits = null; return; }
+    var KEY = "dar-digits", AR = "٠١٢٣٤٥٦٧٨٩";
+    var SKIP = "script,style,textarea,input,select,option,code,pre,noscript,svg,[dir='ltr'],[data-no-digits],.hp-field,.font-ctl,.annc-x";
+    function mode() { try { return localStorage.getItem(KEY) === "ar" ? "ar" : "en"; } catch (e) { return "en"; } }
+    function conv(s, m) {
+      return m === "ar"
+        ? s.replace(/[0-9]/g, function (d) { return AR.charAt(+d); })
+        : s.replace(/[٠-٩]/g, function (d) { return String(AR.indexOf(d)); });
+    }
+    function fix(n, m) {
+      if (!/[0-9٠-٩]/.test(n.nodeValue)) return;
+      var p = n.parentElement;
+      if (!p || p.closest(SKIP)) return;
+      var v = conv(n.nodeValue, m);
+      if (v !== n.nodeValue) n.nodeValue = v;
+    }
+    function walk(root, m) {
+      if (root.nodeType === 3) { fix(root, m); return; }
+      if (root.nodeType !== 1) return;
+      var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n;
+      while ((n = w.nextNode())) fix(n, m);
+    }
+    function label() {
+      var b = document.getElementById("digitsBtn");
+      if (b) b.textContent = mode() === "ar" ? "123" : "١٢٣";
+    }
+    window.darDigits = {
+      toggle: function () {
+        var m = mode() === "ar" ? "en" : "ar";
+        try { localStorage.setItem(KEY, m); } catch (e) {}
+        walk(document.body, m); label();
+      },
+      label: label
+    };
+    function start() {
+      walk(document.body, mode());
+      new MutationObserver(function (muts) {
+        var m = mode();
+        muts.forEach(function (x) {
+          if (x.type === "characterData") fix(x.target, m);
+          else x.addedNodes.forEach(function (n) { walk(n, m); });
+        });
+      }).observe(document.body, { childList: true, subtree: true, characterData: true });
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+  })();
+
+  /* ===== شريط تقدّم القراءة (يظهر في الصفحات الطويلة فقط) ===== */
+  (function () {
+    if (/admin\.html$/i.test(location.pathname)) return;
+    var bar = null, fill = null, ticking = false;
+    function build() {
+      if (bar) return;
+      bar = document.createElement("div"); bar.className = "rbar"; bar.setAttribute("aria-hidden", "true");
+      fill = document.createElement("i"); bar.appendChild(fill); document.body.appendChild(bar);
+    }
+    function update() {
+      ticking = false;
+      var h = document.documentElement, max = h.scrollHeight - window.innerHeight;
+      if (max < window.innerHeight * 1.5) { if (bar) bar.style.display = "none"; return; }
+      build(); bar.style.display = "";
+      var p = Math.min(1, Math.max(0, (window.pageYOffset || h.scrollTop) / max));
+      fill.style.transform = "scaleX(" + p + ")";
+    }
+    function req() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+    window.addEventListener("scroll", req, { passive: true });
+    window.addEventListener("resize", req);
+    window.addEventListener("load", req);
+    document.addEventListener("DOMContentLoaded", req);
   })();
 })();

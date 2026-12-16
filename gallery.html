@@ -136,6 +136,10 @@ a:focus-visible,button:focus-visible,.photo-card:focus-visible{outline:3px solid
 
 <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="عرض الصورة">
   <button id="closeLightbox" class="lightbox-close" type="button"><i class="fa-solid fa-xmark"></i>إغلاق</button>
+  <div class="lb-zoom" role="group" aria-label="التكبير">
+    <button id="lbZoomIn" type="button" aria-label="تكبير الصورة">+</button>
+    <button id="lbZoomOut" type="button" aria-label="تصغير الصورة">−</button>
+  </div>
   <div class="lb-count" id="lbCount"></div>
   <button id="lbPrev" class="lb-nav lb-prev" type="button" aria-label="الصورة السابقة"><i class="fa-solid fa-chevron-right"></i></button>
   <button id="lbNext" class="lb-nav lb-next" type="button" aria-label="الصورة التالية"><i class="fa-solid fa-chevron-left"></i></button>
@@ -237,12 +241,13 @@ let lastFocus = null;
 function showAt(i) {
   if (i < 0 || i >= shown.length) return;
   current = i;
+  resetZ();
   const p = shown[i];
   lbImg.src = p.url;
   lbImg.alt = p.title || "";
   document.getElementById("lightboxTitle").textContent = p.title || "";
   document.getElementById("lightboxDesc").textContent = p.description || "";
-  document.getElementById("lbCount").textContent = `${i + 1} / ${shown.length}`;
+  document.getElementById("lbCount").textContent = `الصورة ${i + 1} من ${shown.length}`;
   lbPrev.hidden = i === 0;
   lbNext.hidden = i === shown.length - 1;
 }
@@ -257,6 +262,7 @@ function closeLightbox() {
   lb.classList.remove("open");
   document.body.classList.remove("locked");
   lbImg.removeAttribute("src");
+  resetZ();
   current = -1;
   if (lastFocus) lastFocus.focus();
 }
@@ -273,17 +279,94 @@ document.addEventListener("keydown", e => {
   else if (e.key === "ArrowRight") showAt(current - 1);
 });
 
-// السحب بالإصبع: يسارًا = التالي، يمينًا = السابق
-let sx = null;
+/* ---------- التكبير والسحب (إصبعان / نقر مزدوج / عجلة الفأرة) ---------- */
 const wrap = document.getElementById("lbWrap");
-wrap.addEventListener("touchstart", e => { sx = e.touches[0].clientX; }, { passive: true });
-wrap.addEventListener("touchend", e => {
-  if (sx === null) return;
-  const dx = e.changedTouches[0].clientX - sx;
-  sx = null;
-  if (Math.abs(dx) < 50) return;
-  showAt(dx < 0 ? current + 1 : current - 1);
+let zs = 1, tx = 0, ty = 0;
+function applyZ() {
+  lbImg.style.transform = `translate(${tx}px,${ty}px) scale(${zs})`;
+  wrap.classList.toggle("zoomed", zs > 1);
+}
+function resetZ() { zs = 1; tx = 0; ty = 0; if (lbImg) applyZ(); }
+function clampPan() {
+  const maxX = Math.max(0, (lbImg.offsetWidth * zs - window.innerWidth) / 2);
+  const maxY = Math.max(0, (lbImg.offsetHeight * zs - window.innerHeight * 0.78) / 2);
+  tx = Math.min(maxX, Math.max(-maxX, tx));
+  ty = Math.min(maxY, Math.max(-maxY, ty));
+}
+// تكبير حول نقطة (cx, cy) بحيث تبقى النقطة تحت الإصبع
+function setZ(ns, cx, cy) {
+  ns = Math.min(4, Math.max(1, ns));
+  if (cx != null) {
+    const r = lbImg.getBoundingClientRect();
+    const ox = r.left + r.width / 2, oy = r.top + r.height / 2;
+    tx += (cx - ox) * (1 - ns / zs);
+    ty += (cy - oy) * (1 - ns / zs);
+  }
+  zs = ns;
+  if (zs === 1) { tx = 0; ty = 0; }
+  clampPan(); applyZ();
+}
+const dist = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+let t0 = null, pinch = null, lastTap = 0, moved = false, panStart = null;
+wrap.addEventListener("touchstart", e => {
+  if (e.touches.length === 2) { pinch = { d: dist(e.touches[0], e.touches[1]), z: zs }; t0 = null; return; }
+  const t = e.touches[0];
+  t0 = { x: t.clientX, y: t.clientY }; moved = false;
+  panStart = zs > 1 ? { x: t.clientX, y: t.clientY, tx, ty } : null;
 }, { passive: true });
+wrap.addEventListener("touchmove", e => {
+  if (pinch && e.touches.length === 2) {
+    e.preventDefault();
+    wrap.classList.add("dragging");
+    const a = e.touches[0], b = e.touches[1];
+    setZ(pinch.z * dist(a, b) / pinch.d, (a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2);
+    return;
+  }
+  if (t0 && e.touches.length === 1) {
+    const t = e.touches[0];
+    if (Math.abs(t.clientX - t0.x) > 8 || Math.abs(t.clientY - t0.y) > 8) moved = true;
+    if (zs > 1 && panStart) {
+      e.preventDefault();
+      wrap.classList.add("dragging");
+      tx = panStart.tx + (t.clientX - panStart.x);
+      ty = panStart.ty + (t.clientY - panStart.y);
+      clampPan(); applyZ();
+    }
+  }
+}, { passive: false });
+wrap.addEventListener("touchend", e => {
+  lastTouch = Date.now();
+  wrap.classList.remove("dragging");
+  if (pinch) { if (e.touches.length < 2) { pinch = null; if (zs < 1.05) resetZ(); } return; }
+  if (!t0) return;
+  const t = e.changedTouches[0], dx = t.clientX - t0.x, dy = t.clientY - t0.y, now = Date.now();
+  if (!moved) {
+    if (now - lastTap < 300) { lastTap = 0; if (zs > 1) resetZ(); else setZ(2.5, t.clientX, t.clientY); }
+    else lastTap = now;
+  } else if (zs === 1 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+    showAt(dx < 0 ? current + 1 : current - 1);   // يسارًا = التالي، يمينًا = السابق
+  }
+  t0 = null; panStart = null;
+}, { passive: true });
+// الكمبيوتر: عجلة الفأرة للتكبير، نقر مزدوج، وسحب بالفأرة عند التكبير
+wrap.addEventListener("wheel", e => { e.preventDefault(); setZ(zs * (e.deltaY < 0 ? 1.15 : 1 / 1.15), e.clientX, e.clientY); }, { passive: false });
+let lastTouch = 0;
+wrap.addEventListener("dblclick", e => {
+  if (Date.now() - lastTouch < 700) return;   // النقر المزدوج باللمس تعالجه أحداث اللمس
+  if (zs > 1) resetZ(); else setZ(2.5, e.clientX, e.clientY);
+});
+let md = null;
+wrap.addEventListener("mousedown", e => { if (zs > 1) { md = { x: e.clientX, y: e.clientY, tx, ty }; wrap.classList.add("dragging"); e.preventDefault(); } });
+window.addEventListener("mousemove", e => { if (md) { tx = md.tx + e.clientX - md.x; ty = md.ty + e.clientY - md.y; clampPan(); applyZ(); } });
+window.addEventListener("mouseup", () => { md = null; wrap.classList.remove("dragging"); });
+document.getElementById("lbZoomIn").onclick = () => setZ(zs * 1.4);
+document.getElementById("lbZoomOut").onclick = () => setZ(zs / 1.4);
+document.addEventListener("keydown", e => {
+  if (!lb.classList.contains("open")) return;
+  if (e.key === "+" || e.key === "=") setZ(zs * 1.4);
+  else if (e.key === "-") setZ(zs / 1.4);
+  else if (e.key === "0") resetZ();
+});
 
 /* ---------- التصنيفات ---------- */
 document.querySelectorAll(".cat-btn").forEach(btn => {
