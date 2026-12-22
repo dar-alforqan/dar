@@ -211,6 +211,7 @@
 
   window.DarProgress = {
     SURAHS: SURAHS, AYAHS: AYAHS, coverage: coverage, renderMap: renderMap, renderBadges: renderBadges,
+    badgeStats: function (rows, cov) { var l = badgeList(rows, cov); return { got: l.filter(function (b) { return b.ok; }).length, total: l.length }; },
     renderReportBar: renderReportBar, openReport: openReport, reportText: reportText, parseRange: parseRange
   };
 })();

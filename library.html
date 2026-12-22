@@ -158,7 +158,8 @@ a:focus-visible,button:focus-visible,.search-input:focus-visible{outline:3px sol
     <div class="filter-bar">
       <div class="search-wrap">
         <i class="fa-solid fa-magnifying-glass"></i>
-        <input id="searchInput" class="search-input" type="search" placeholder="ابحث عن اسم المتن أو الكتاب..." aria-label="بحث في المكتبة">
+        <input id="searchInput" class="search-input" type="search" placeholder="ابحث عن اسم المتن أو الكتاب..." aria-label="بحث في المكتبة" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="suggest">
+        <ul id="suggest" class="suggest" role="listbox" hidden></ul>
       </div>
       <div class="cats" id="catBtns">
         <button class="cat-btn active" data-cat="all" aria-pressed="true"><i class="fa-solid fa-layer-group"></i>الكل</button>
@@ -168,7 +169,14 @@ a:focus-visible,button:focus-visible,.search-input:focus-visible{outline:3px sol
         <button class="cat-btn" data-cat="آداب وحلقات" aria-pressed="false"><i class="fa-solid fa-users"></i>آداب وحلقات</button>
       </div>
     </div>
-    <div class="count" id="count" aria-live="polite"></div>
+    <div class="lib-tools">
+      <div class="count" id="count" aria-live="polite"></div>
+      <select id="sortSel" class="sort-sel" aria-label="ترتيب النتائج">
+        <option value="new">الأحدث أولًا</option>
+        <option value="old">الأقدم أولًا</option>
+        <option value="alpha">ترتيب أبجدي</option>
+      </select>
+    </div>
 
     <div id="booksGrid" class="grid" aria-busy="true">
       <div class="skel"></div><div class="skel"></div><div class="skel"></div>
@@ -370,6 +378,8 @@ const db = getFirestore(app);
 const grid = document.getElementById("booksGrid");
 const searchInput = document.getElementById("searchInput");
 const countEl = document.getElementById("count");
+const sortSel = document.getElementById("sortSel");
+const suggest = document.getElementById("suggest");
 let allBooks = [];
 let activeCat = "all";
 
@@ -420,11 +430,18 @@ function showMessage(text) {
 function renderBooks() {
   grid.setAttribute("aria-busy", "false");
   const q = norm(searchInput.value.trim());
-  const filtered = allBooks.filter(b => {
-    const matchCat = activeCat === "all" || b.category === activeCat;
-    const matchSearch = !q || norm(b.title).includes(q) || norm(b.description).includes(q);
-    return matchCat && matchSearch;
+  const searchOnly = allBooks.filter(b => !q || norm(b.title).includes(q) || norm(b.description).includes(q));
+  // عدّاد كل تصنيف (حسب نص البحث الحالي)
+  document.querySelectorAll(".cat-btn").forEach(btn => {
+    let n = btn.querySelector(".cat-n");
+    if (!n) { n = document.createElement("span"); n.className = "cat-n"; btn.append(n); }
+    n.textContent = btn.dataset.cat === "all" ? searchOnly.length : searchOnly.filter(b => b.category === btn.dataset.cat).length;
   });
+  const filtered = searchOnly.filter(b => activeCat === "all" || b.category === activeCat);
+  const sortBy = sortSel.value, secs = b => (b.createdAt && b.createdAt.seconds) || 0;
+  if (sortBy === "alpha") filtered.sort((a, b) => String(a.title).localeCompare(String(b.title), "ar"));
+  else if (sortBy === "old") filtered.sort((a, b) => secs(a) - secs(b));
+  else filtered.sort((a, b) => secs(b) - secs(a));
 
   countEl.textContent = allBooks.length ? `عدد النتائج: ${filtered.length}` : "";
 
@@ -538,7 +555,39 @@ document.querySelectorAll(".cat-btn").forEach(btn => {
   };
 });
 
-searchInput.oninput = renderBooks;
+sortSel.onchange = renderBooks;
+
+/* اقتراحات البحث أثناء الكتابة (أسهم + Enter + Esc) */
+let sugIdx = -1, sugItems = [];
+function hideSuggest() { suggest.hidden = true; searchInput.setAttribute("aria-expanded", "false"); sugIdx = -1; }
+function pickSuggest(b) { searchInput.value = b.title; hideSuggest(); renderBooks(); }
+function updateSuggest() {
+  const q = norm(searchInput.value.trim());
+  if (!q) return hideSuggest();
+  sugItems = allBooks.filter(b => norm(b.title).includes(q)).slice(0, 6);
+  if (!sugItems.length) return hideSuggest();
+  suggest.replaceChildren();
+  sugItems.forEach((b, i) => {
+    const li = document.createElement("li"); li.setAttribute("role", "option");
+    const t = document.createElement("span"); t.textContent = b.title;
+    const c = document.createElement("small"); c.textContent = b.category || "";
+    li.append(t, c);
+    li.addEventListener("mousedown", e => { e.preventDefault(); pickSuggest(b); });
+    suggest.append(li);
+  });
+  sugIdx = -1; suggest.hidden = false; searchInput.setAttribute("aria-expanded", "true");
+}
+function markSuggest() { [...suggest.children].forEach((li, i) => li.classList.toggle("on", i === sugIdx)); }
+searchInput.oninput = () => { renderBooks(); updateSuggest(); };
+searchInput.addEventListener("focus", updateSuggest);
+searchInput.addEventListener("blur", () => setTimeout(hideSuggest, 120));
+searchInput.addEventListener("keydown", e => {
+  if (suggest.hidden) return;
+  if (e.key === "ArrowDown") { e.preventDefault(); sugIdx = (sugIdx + 1) % sugItems.length; markSuggest(); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); sugIdx = (sugIdx - 1 + sugItems.length) % sugItems.length; markSuggest(); }
+  else if (e.key === "Enter" && sugIdx >= 0) { e.preventDefault(); pickSuggest(sugItems[sugIdx]); }
+  else if (e.key === "Escape") hideSuggest();
+});
 
 onSnapshot(query(collection(db, "media"), where("type", "==", "pdf")), snap => {
   allBooks = snap.docs

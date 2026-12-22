@@ -1,5 +1,5 @@
-const STATIC_CACHE = "forqan-static-v42";
-const RUNTIME_CACHE = "forqan-runtime-v42";
+const STATIC_CACHE = "forqan-static-v43";
+const RUNTIME_CACHE = "forqan-runtime-v43";
 const MAX_RUNTIME_ITEMS = 60;
 
 // ملفات الموقع الأساسية (تُحفظ عند التثبيت)

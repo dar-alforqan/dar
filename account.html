@@ -185,9 +185,18 @@ h2 i{font-size:.85em}
 </section>
 
 <section id="appView" class="hidden">
-  <div class="top">
-    <strong id="hello"></strong>
+  <div class="welcome-card top">
+    <div class="wc-av" id="wcAvatar" aria-hidden="true">؟</div>
+    <div class="wc-main">
+      <strong id="hello"></strong>
+      <small class="wc-last" id="wcLast">جاري تحميل آخر ما حققته...</small>
+    </div>
     <button class="link" id="logout" type="button"><i class="fa-solid fa-right-from-bracket"></i>تسجيل الخروج</button>
+    <div class="wc-chips" id="wcChips"></div>
+    <div class="wc-actions">
+      <button class="primary" id="wcConsult" type="button"><i class="fa-solid fa-microphone-lines"></i>أرسل تلاوة للشيخ</button>
+      <button class="link" id="wcProgress" type="button"><i class="fa-solid fa-chart-line"></i>متابعة تقدّمي</button>
+    </div>
   </div>
 
   <div id="replyBanner" class="reply-banner hidden" role="status">
@@ -195,7 +204,8 @@ h2 i{font-size:.85em}
     <button class="link" id="replyOpenBtn" type="button">عرض الردود</button>
   </div>
 
-  <div class="tabs">
+  <div class="tabs" id="accTabs">
+    <span class="tab-ind" id="tabInd" aria-hidden="true"></span>
     <button id="secRegBtn" type="button" aria-selected="true"><i class="fa-solid fa-pen-to-square"></i>التسجيل في البرامج</button>
     <button id="secConsultBtn" type="button" aria-selected="false"><i class="fa-solid fa-microphone-lines"></i>استشارات الحفظ وتصحيح التلاوة <span id="replyTabBadge" class="pill hidden">0</span></button>
     <button id="secProgressBtn" type="button" aria-selected="false"><i class="fa-solid fa-chart-line"></i>متابعة تقدّمي</button>
@@ -486,14 +496,45 @@ document.querySelectorAll(".phone-help").forEach(el => { el.textContent = PHONE_
 $("tabLogin").onclick = () => setMode("login");
 $("tabSignup").onclick = () => setMode("signup");
 
+const TAB_DEFS = [["reg", "secRegBtn", "regSection"], ["consult", "secConsultBtn", "consultSection"], ["progress", "secProgressBtn", "progressSection"]];
+let curTab = "reg";
+function moveTabInd() {
+  const b = $(TAB_DEFS.find(d => d[0] === curTab)[1]), ind = $("tabInd");
+  if (!b || !ind || !b.offsetWidth) return;
+  ind.style.width = b.offsetWidth + "px";
+  ind.style.transform = "translateX(" + b.offsetLeft + "px)";
+}
 function showAccountTab(tab) {
-  [["reg", "secRegBtn", "regSection"], ["consult", "secConsultBtn", "consultSection"], ["progress", "secProgressBtn", "progressSection"]]
-    .forEach(([k, b, sec]) => {
-      $(b).setAttribute("aria-selected", k === tab);
-      $(sec).classList.toggle("hidden", k !== tab);
-    });
+  const from = TAB_DEFS.findIndex(d => d[0] === curTab), to = TAB_DEFS.findIndex(d => d[0] === tab);
+  TAB_DEFS.forEach(([k, b, sec]) => {
+    $(b).setAttribute("aria-selected", k === tab);
+    $(sec).classList.toggle("hidden", k !== tab);
+  });
+  const el = $(TAB_DEFS[to][2]);
+  el.classList.remove("tab-in-l", "tab-in-r");
+  if (to !== from) { void el.offsetWidth; el.classList.add(to > from ? "tab-in-l" : "tab-in-r"); }
+  curTab = tab;
+  moveTabInd();
   if (tab === "consult") markRepliesSeen();
 }
+window.addEventListener("resize", moveTabInd);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(moveTabInd);
+setTimeout(moveTabInd, 400);
+// السحب يمينًا ويسارًا للتنقل بين التبويبات (يتجاهل الحقول والجداول والمشغّلات)
+(function () {
+  const root = $("appView"); let sx = 0, sy = 0, st = 0, ok = false;
+  root.addEventListener("touchstart", e => {
+    ok = !e.target.closest("input,textarea,select,audio,video,table,.table-wrap,.mq-grid,.modal,button.pw-btn");
+    const t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = Date.now();
+  }, { passive: true });
+  root.addEventListener("touchend", e => {
+    if (!ok) return;
+    const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+    if (Date.now() - st > 650 || Math.abs(dx) < 80 || Math.abs(dy) > 45 || Math.abs(dx) < Math.abs(dy) * 2) return;
+    const i = TAB_DEFS.findIndex(d => d[0] === curTab), n = i + (dx < 0 ? 1 : -1);
+    if (n >= 0 && n < TAB_DEFS.length) showAccountTab(TAB_DEFS[n][0]);
+  }, { passive: true });
+})();
 $("secRegBtn").onclick = () => showAccountTab("reg");
 $("secConsultBtn").onclick = () => showAccountTab("consult");
 $("secProgressBtn").onclick = () => showAccountTab("progress");
@@ -835,13 +876,38 @@ $("notifyEnableBtn").onclick = async () => {
 };
 
 /* ---------- متابعة التقدّم (#6) ---------- */
+function relDay(d) {
+  const days = Math.round((Date.now() - d.getTime()) / 86400000);
+  if (days <= 0) return "اليوم";
+  if (days === 1) return "أمس";
+  if (days < 30) return "قبل " + days + " يومًا";
+  return "بتاريخ " + d.toLocaleDateString("ar-EG");
+}
+function renderWelcome(rows, cov) {
+  const last = rows[0], el = $("wcLast"), chips = $("wcChips");
+  if (!el) return;
+  if (!last) el.textContent = "لم تُسجَّل جلسات بعد. يبدأ تقدّمك من أول جلسة مع الشيخ.";
+  else {
+    const d = last.createdAt && last.createdAt.toDate ? last.createdAt.toDate() : null;
+    el.textContent = "آخر جلسة: " + last.type + " — سورة " + last.surah + (last.range ? " (" + last.range + ")" : "") + (d ? " · " + relDay(d) : "");
+  }
+  chips.replaceChildren();
+  const add = txt => { const s = document.createElement("span"); s.textContent = txt; chips.append(s); };
+  const n = rows.length;
+  add(n === 0 ? "لا جلسات بعد" : n === 1 ? "جلسة واحدة" : n === 2 ? "جلستان" : n <= 10 ? n + " جلسات" : n + " جلسة");
+  const lr = rows.find(r => r.rating); if (lr) add("آخر تقييم: " + lr.rating);
+  if (cov && DarProgress.badgeStats) { const b = DarProgress.badgeStats(rows, cov); add("الشارات: " + b.got + " من " + b.total); }
+}
 function renderProgressExtras(rows) {
   if (!window.DarProgress) return;
   const nm = (auth.currentUser && (auth.currentUser.displayName || auth.currentUser.email)) || "الطالب";
   const cov = DarProgress.renderMap($("progressMap"), rows);
   DarProgress.renderBadges($("progressBadges"), rows, cov);
   DarProgress.renderReportBar($("progressReport"), rows, nm);
+  renderWelcome(rows, cov);
 }
+$("wcConsult").onclick = () => { showAccountTab("consult"); const f = $("consultSection"); if (f) f.scrollIntoView({ behavior: "smooth", block: "start" }); };
+$("wcProgress").onclick = () => showAccountTab("progress");
 
 function renderProgress(rows) {
   renderProgressExtras(rows);
@@ -930,6 +996,7 @@ onAuthStateChanged(auth, async user => {
   });
 
   $("hello").textContent = "أهلاً " + (user.displayName || user.email);
+  { const nm = (user.displayName || user.email || "؟").trim(); $("wcAvatar").textContent = Array.from(nm)[0] || "؟"; }
   $("fullName").value = user.displayName || "";
 
   try {

@@ -278,4 +278,32 @@
     window.addEventListener("load", req);
     document.addEventListener("DOMContentLoaded", req);
   })();
+
+  /* ===== النوافذ كلوحات سفلية على الموبايل: السحب لتحت من الرأس يغلقها ===== */
+  (function sheetDrag() {
+    var mq = window.matchMedia("(max-width:720px)"), st = null;
+    document.addEventListener("touchstart", function (e) {
+      if (!mq.matches || !e.target.closest) return;
+      var head = e.target.closest(".modal-head");
+      if (!head) return;
+      var box = head.closest(".modal-box");
+      if (!box) return;
+      st = { y: e.touches[0].clientY, box: box, dy: 0, t: Date.now() };
+    }, { passive: true });
+    document.addEventListener("touchmove", function (e) {
+      if (!st) return;
+      var dy = Math.max(0, e.touches[0].clientY - st.y);
+      st.dy = dy; st.box.style.transition = "none"; st.box.style.transform = "translateY(" + dy + "px)";
+    }, { passive: true });
+    document.addEventListener("touchend", function () {
+      if (!st) return;
+      var box = st.box, dy = st.dy, fast = Date.now() - st.t < 280 && dy > 50;
+      box.style.transition = ""; box.style.transform = "";
+      if (dy > 110 || fast) {
+        var btn = box.querySelector(".modal-head button");
+        if (btn) btn.click(); else if (box.closest(".modal")) box.closest(".modal").classList.remove("open");
+      }
+      st = null;
+    }, { passive: true });
+  })();
 })();

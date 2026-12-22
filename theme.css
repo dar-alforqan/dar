@@ -695,3 +695,76 @@ header .nav-btn:not(.ctl-btn),header a.home-link{
   font-size:.84rem;font-weight:700;line-height:1;border:1px solid rgba(250,200,27,.7);border-radius:999px;
   background:rgba(0,0,0,.22);color:var(--gold);text-decoration:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
 header .nav-btn:not(.ctl-btn):hover,header a.home-link:hover{background:rgba(250,200,27,.16)}
+
+/* ==========================================================
+   الإضافات الست: مشاركة الآية، نوافذ سفلية، بطاقة ترحيب،
+   تبويبات بسحب، فرز المكتبة واقتراحاتها، واستقرار الصفحة
+   ========================================================== */
+
+/* 9) استقرار التخطيط */
+html{scrollbar-gutter:stable}
+.ayah-day.loading .wrap{min-height:150px}
+.ayah-day.loading .ayah-text,.ayah-day.loading .ayah-ref{color:transparent;background:linear-gradient(90deg,rgba(250,200,27,.08) 20%,rgba(250,200,27,.24) 50%,rgba(250,200,27,.08) 80%);background-size:200% 100%;border-radius:8px;animation:sh 1.4s infinite linear}
+.ayah-day.loading .ayah-text{min-height:3.4em;max-width:560px;margin-inline:auto}
+.ayah-day.loading .ayah-ref{display:block;width:150px;height:1em;margin:10px auto 0}
+.ayah-day.loading .ayah-share{visibility:hidden}
+.post .post-img,.post-img{aspect-ratio:16/9;background:rgba(250,200,27,.08)}
+
+/* 2) زر مشاركة الآية كصورة */
+.ayah-share{margin-top:12px;display:inline-flex;align-items:center;gap:8px;padding:8px 18px;border:1px solid var(--gold-earth);border-radius:999px;background:transparent;color:var(--wine);font:inherit;font-size:.86rem;font-weight:700;cursor:pointer;transition:background .15s}
+.ayah-share:hover{background:rgba(250,200,27,.18)}
+.ayah-share[disabled]{opacity:.6;cursor:progress}
+
+/* 5) النوافذ المنبثقة كلوحات تنزلق من تحت على الموبايل */
+@keyframes dar-sheet-up{from{transform:translateY(46px);opacity:.5}to{transform:none;opacity:1}}
+@media (max-width:720px){
+  .modal{align-items:flex-end;padding:0;overscroll-behavior:contain}
+  .modal.open .modal-box{animation:dar-sheet-up .28s cubic-bezier(.2,.8,.2,1) backwards}
+  .modal-box{width:100%;max-width:none!important;height:auto;max-height:92vh;max-height:92dvh;
+    border-radius:20px 20px 0 0!important;border-width:2px 2px 0!important;padding-bottom:env(safe-area-inset-bottom,0px);will-change:transform;transition:transform .2s ease}
+  #previewModal .modal-box{height:92vh;height:92dvh}
+  .modal-head{position:relative;padding-top:24px!important;touch-action:none}
+  .modal-head::before{content:"";position:absolute;top:9px;left:50%;width:46px;height:5px;margin-left:-23px;border-radius:3px;background:rgba(250,200,27,.6)}
+}
+@media (max-width:720px) and (prefers-reduced-motion:reduce){.modal.open .modal-box{animation:none}}
+
+/* 6) بطاقة ترحيب الطالب */
+.welcome-card.top{display:grid;grid-template-columns:auto 1fr auto;gap:4px 14px;align-items:center;
+  padding:16px 16px 14px;margin-bottom:16px;border:1px solid var(--line);border-top:4px solid var(--gold);
+  border-radius:12px;background:var(--glass-bg);box-shadow:var(--glass-shadow),inset 0 1px 0 var(--glass-edge)}
+.wc-av{grid-row:1 / span 2;width:58px;height:58px;display:grid;place-items:center;background:linear-gradient(145deg,#FCD22E,#E4A90C);color:#2B1015;
+  font-family:"Amiri","Cairo",serif;font-size:1.7rem;font-weight:700;clip-path:polygon(50.0% 0.0%,60.9% 9.4%,75.0% 6.7%,79.7% 20.3%,93.3% 25.0%,90.6% 39.1%,100.0% 50.0%,90.6% 60.9%,93.3% 75.0%,79.7% 79.7%,75.0% 93.3%,60.9% 90.6%,50.0% 100.0%,39.1% 90.6%,25.0% 93.3%,20.3% 79.7%,6.7% 75.0%,9.4% 60.9%,0.0% 50.0%,9.4% 39.1%,6.7% 25.0%,20.3% 20.3%,25.0% 6.7%,39.1% 9.4%);text-transform:uppercase}
+.wc-main{min-width:0}
+.welcome-card #hello{display:block;font-size:1.15rem;color:var(--wine);line-height:1.5}
+.wc-last{display:block;color:var(--text-muted);font-size:.86rem;line-height:1.7}
+.welcome-card #logout{align-self:start;font-size:.8rem}
+.wc-chips{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.wc-chips span{display:inline-flex;align-items:center;gap:5px;padding:3px 12px;border-radius:999px;background:rgba(250,200,27,.2);color:var(--wine);font-size:.8rem;font-weight:700}
+.wc-actions{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.wc-actions .primary{margin:0;padding:8px 18px;font-size:.88rem}
+.wc-actions .link{margin:0}
+
+/* 7) تبويبات الحساب: خط ذهبي ينزلق تحت التبويب النشط + حركة السحب */
+.tabs{position:relative;padding-bottom:9px}
+.tabs .tab-ind{position:absolute;bottom:0;left:0;height:4px;width:0;border-radius:3px;background:linear-gradient(90deg,#FAC81B,#E4C060);
+  box-shadow:0 0 8px rgba(250,200,27,.55);transition:transform .3s cubic-bezier(.3,.8,.3,1),width .3s ease;pointer-events:none}
+@keyframes dar-tab-from-left{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+@keyframes dar-tab-from-right{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+.tab-in-l{animation:dar-tab-from-left .26s ease both}
+.tab-in-r{animation:dar-tab-from-right .26s ease both}
+@media (prefers-reduced-motion:reduce){.tab-in-l,.tab-in-r{animation:none}.tabs .tab-ind{transition:none}}
+
+/* 8) فرز المكتبة واقتراحات البحث */
+.search-wrap{position:relative}
+.lib-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:6px 0 10px}
+.lib-tools .count{margin:0}
+.sort-sel{padding:7px 14px;border:1px solid var(--wine);border-radius:20px;background:var(--input-bg);color:var(--ink);font:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.cat-btn .cat-n{display:inline-block;margin-inline-start:6px;min-width:1.6em;padding:0 6px;border-radius:10px;background:rgba(250,200,27,.28);font-size:.76rem;line-height:1.6;text-align:center}
+.cat-btn.active .cat-n{background:rgba(250,200,27,.9);color:#2B1015}
+.suggest{position:absolute;top:calc(100% + 6px);inset-inline:0;z-index:40;margin:0;padding:6px;list-style:none;
+  background:var(--glass-strong);border:1px solid var(--line);border-radius:14px;box-shadow:var(--glass-shadow-hover);max-height:300px;overflow-y:auto}
+.suggest[hidden]{display:none}
+.suggest li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;cursor:pointer;font-weight:700}
+.suggest li small{color:var(--text-muted);font-weight:400;white-space:nowrap}
+.suggest li:hover,.suggest li.on{background:rgba(250,200,27,.22)}
+.suggest mark{background:rgba(250,200,27,.55);color:inherit;border-radius:3px;padding:0 1px}
