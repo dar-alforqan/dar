@@ -35,7 +35,7 @@ body.dark-mode .off-status.on{background:#0e2e13;color:#85e085}
 <link rel="stylesheet" href="theme.css">
 </head>
 <body data-no-offbar>
-<script>(function(){try{var o=localStorage.getItem("dar-theme-override");var d=o?o==="dark":matchMedia("(prefers-color-scheme: dark)").matches;document.body.classList.toggle("dark-mode",d);var f=parseInt(localStorage.getItem("dar-font-scale"),10);if(f>=85&&f<=150)document.documentElement.style.fontSize=f+"%"}catch(e){}})()</script>
+<script>(function(){try{var o=localStorage.getItem("dar-theme-override");var d=o?o==="dark":matchMedia("(prefers-color-scheme: dark)").matches;document.body.classList.toggle("dark-mode",d);var f=parseInt(localStorage.getItem("dar-font-scale"),10);if(f>=85&&f<=150)document.documentElement.style.fontSize=f+"%"}catch(e){}try{var n=sessionStorage.getItem("dar-nav");if(n){document.documentElement.setAttribute("data-nav",n);sessionStorage.removeItem("dar-nav")}}catch(e){}})()</script>
 <script src="theme.js" defer></script>
 <header>
   <div class="brand"><img src="icon-96.png" alt="شعار دار الفرقان" width="48" height="48"><h1>دار الفرقان</h1></div>

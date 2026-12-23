@@ -125,20 +125,34 @@
   document.addEventListener("DOMContentLoaded", function () {
     var page = (location.pathname.split("/").pop() || "index.html").toLowerCase();
     if (page === "admin.html" || document.querySelector(".bnav")) return;
+    // أيقونات مرسومة بأسلوب تطبيقات الآيفون: مفرّغة عادةً وممتلئة للصفحة الحالية
+    var ICONS = {
+      home: ['<path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/>'],
+      book: ['<path d="M12 6.5C10 5 7 4.6 3.5 5v13.500c3.5-.4 6.5 0 8.5 1.500 2-1.500 5-1.900 8.500-1.500V5C17 4.600 14 5 12 6.500z"/>', '<path d="M12 6.500V20"/>'],
+      photo: ['<rect x="3.500" y="4.500" width="17" height="15" rx="3.500"/>', '<path d="m6 17 4.500-5 3.500 3.500 2-2 3 3.500"/>'],
+      user: ['<circle cx="12" cy="8" r="4"/>', '<path d="M4.500 20c.6-4 3.700-6 7.500-6s6.900 2 7.500 6z"/>']
+    };
     var items = [
-      ["index.html", "fa-house", "الرئيسية"],
-      ["library.html", "fa-book-open", "المكتبة"],
-      ["gallery.html", "fa-images", "المعرض"],
-      ["account.html", "fa-user", "حسابي"]
+      ["index.html", "home", "الرئيسية"],
+      ["library.html", "book", "المكتبة"],
+      ["gallery.html", "photo", "المعرض"],
+      ["account.html", "user", "حسابي"]
     ];
+    var here = items.map(function (x) { return x[0]; }).indexOf(page);
     var nav = document.createElement("nav");
     nav.className = "bnav";
     nav.setAttribute("aria-label", "التنقل السريع");
-    items.forEach(function (it) {
+    items.forEach(function (it, i) {
       var a = document.createElement("a");
       a.href = it[0];
-      if (page === it[0]) { a.className = "active"; a.setAttribute("aria-current", "page"); }
-      a.innerHTML = '<i class="fa-solid ' + it[1] + '"></i><span>' + it[2] + "</span>";
+      if (i === here) { a.className = "active"; a.setAttribute("aria-current", "page"); }
+      a.innerHTML = (i === here ? '<b class="bnav-pill" aria-hidden="true"></b>' : "") +
+        '<svg class="ic-' + it[1] + '" viewBox="0 0 24 24" aria-hidden="true">' + ICONS[it[1]].join("") + "</svg><span>" + it[2] + "</span>";
+      // اتجاه حركة الصفحة التالية (من اليمين لليسار حسب ترتيب التبويبات)
+      a.addEventListener("click", function (e) {
+        if (i === here) { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+        try { if (here > -1) sessionStorage.setItem("dar-nav", i > here ? "fwd" : "back"); } catch (x) {}
+      });
       nav.appendChild(a);
     });
     document.body.appendChild(nav);
